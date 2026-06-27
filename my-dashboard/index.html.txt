@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>我的学习看板</title>
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoi5oiR55qE5a2m5Lmg55u05o6nIiwic2hvcnRfbmFtZSI6Iue7j+WQiOaIkCIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjZjNmNGY2IiwidGhlbWVfY29sb3IiOiIjNGY0NmU1In0=">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root {
+            --primary: #4f46e5; --primary-light: #818cf8; --success: #10b981;
+            --warning: #f59e0b; --danger: #ef4444; --bg: #f3f4f6;
+            --card: #ffffff; --text: #1f2937; --text-light: #6b7280; --border: #e5e7eb;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #111827; --card: #1f2937; --text: #f9fafb; --text-light: #9ca3af; --border: #374151; }
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg); color: var(--text); line-height: 1.6; padding: 12px; padding-bottom: 80px;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        header {
+            text-align: center; margin-bottom: 20px; padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 16px; color: white; position: relative; overflow: hidden;
+        }
+        header::before {
+            content: ''; position: absolute; top: -50%; right: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        header h1 { font-size: 24px; margin-bottom: 6px; position: relative; z-index: 1; }
+        header p { opacity: 0.9; font-size: 13px; position: relative; z-index: 1; }
+        .grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+        @media (min-width: 768px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+            .grid .card-wide { grid-column: span 2; }
+        }
+        .card {
+            background: var(--card); border-radius: 16px; padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+            transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden;
+        }
+        .card:active { transform: scale(0.98); }
+        .card-title {
+            font-size: 16px; font-weight: 600; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .icon { font-size: 20px; }
+        .time-block {
+            display: flex; align-items: center; padding: 14px; margin-bottom: 10px;
+            background: var(--bg); border-radius: 12px; cursor: pointer;
+            transition: all 0.3s; border-left: 4px solid var(--border);
+            position: relative;
+        }
+        .time-block:hover { background: #e5e7eb; transform: translateX(4px); }
+        .time-block.done {
+            border-left-color: var(--success); opacity: 0.6;
+        }
+        .time-block.done .task { text-decoration: line-through; }
+        .time-block .time {
+            font-size: 12px; color: var(--text-light); min-width: 90px; font-weight: 500;
+        }
+        .time-block .task { flex: 1; font-size: 14px; font-weight: 500; }
+        .time-block .check {
+            width: 24px; height: 24px; border-radius: 50%;
+            border: 2px solid var(--border); display: flex; align-items: center;
+            justify-content: center; margin-left: 8px; transition: all 0.3s;
+        }
+        .time-block.done .check {
+            background: var(--success); border-color: var(--success); color: white;
+        }
+        .tag {
+            font-size: 11px; padding: 3px 10px; border-radius: 20px; margin-left: 6px;
+            font-weight: 600; white-space: nowrap;
+        }
+        .tag-jz { background: #dbeafe; color: #1e40af; }
+        .tag-zsb { background: #dcfce7; color: #166534; }
+        .tag-sj { background: #fce7f3; color: #9d174d; }
+        .goal-item {
+            display: flex; align-items: center; padding: 16px; margin-bottom: 12px;
+            background: var(--bg); border-radius: 12px; border: 2px solid transparent;
+            transition: all 0.3s; cursor: pointer;
+        }
+        .goal-item:active { transform: scale(0.98); }
+        .goal-checkbox {
+            width: 24px; height: 24px; border: 2px solid var(--border);
+            border-radius: 8px; margin-right: 14px; display: flex;
+            align-items: center; justify-content: center; transition: all 0.3s; flex-shrink: 0;
+        }
+        .goal-checkbox.checked { background: var(--success); border-color: var(--success); }
+        .goal-checkbox.checked::after { content: '✓'; color: white; font-size: 14px; font-weight: bold; }
+        .goal-text { flex: 1; font-size: 15px; line-height: 1.5; }
+        .goal-text.done { text-decoration: line-through; color: var(--text-light); }
+        .progress-item { margin-bottom: 20px; }
+        .progress-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; font-weight: 500; }
+        .progress-bar { height: 12px; background: var(--bg); border-radius: 6px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 6px; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+        .progress-fill::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        .fill-jz { background: linear-gradient(90deg, #4f46e5, #818cf8); }
+        .fill-zsb { background: linear-gradient(90deg, #10b981, #34d399); }
+        .fill-sj { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .fragment-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+        .fragment-tab {
+            padding: 8px 16px; border-radius: 20px; border: none; background: var(--bg);
+            cursor: pointer; font-size: 13px; transition: all 0.3s; font-weight: 500;
+        }
+        .fragment-tab.active { background: var(--primary); color: white; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3); }
+        .fragment-list { display: none; }
+        .fragment-list.active { display: block; }
+        .fragm
